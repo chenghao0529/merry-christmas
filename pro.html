@@ -65,8 +65,38 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;height:calc(var(--vh)*100)}
 .gesture-tip{margin-top:10px;font-size:11px;letter-spacing:.16em;color:rgba(207,214,224,.45);transition:opacity 1s}
 
 /* ---------- 礼盒与麋鹿星座 ---------- */
-#gifts{z-index:4;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
-#gifts.show{opacity:.96;transform:none}
+#gifts{z-index:8;opacity:0;transform:translateY(10px);transition:opacity 2s,transform 2s;overflow:visible;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+#gifts.show{opacity:.98;transform:none;pointer-events:auto}
+.gift-item{cursor:pointer}
+.gift-item:not(.opened){animation:giftHint 3.2s ease-in-out infinite}
+.gift-item[data-gift="1"]:not(.opened){animation-delay:-1.1s}
+.gift-item[data-gift="2"]:not(.opened){animation-delay:-2.2s}
+.gift-lid{transition:transform .85s cubic-bezier(.2,.85,.3,1),opacity .8s;transform-box:fill-box;transform-origin:center}
+.gift-item.opened .gift-lid{transform:translateY(-30px) rotate(-14deg);opacity:0}
+.gift-beam{opacity:0;transition:opacity 1s .15s;pointer-events:none}
+.gift-item.opened .gift-beam{opacity:.9;animation:beamGlow 2.6s ease-in-out infinite}
+@keyframes giftHint{0%,72%,100%{filter:drop-shadow(0 0 0 rgba(223,190,132,0))}86%{filter:drop-shadow(0 0 8px rgba(223,190,132,.55))}}
+@keyframes beamGlow{0%,100%{opacity:.55}50%{opacity:.95}}
+
+/* ---------- 礼盒拆开祝福卡片 ---------- */
+#giftModal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(4,7,12,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility .45s}
+#giftModal.show{opacity:1;visibility:visible;pointer-events:auto}
+.g-card{position:relative;width:100%;max-width:320px;padding:28px 24px 22px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,rgba(22,30,38,.92),rgba(10,14,20,.95));
+  border:1px solid rgba(223,190,132,.42);box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 0 28px rgba(223,190,132,.08);
+  transform:translateY(18px) scale(.94);transition:transform .5s cubic-bezier(.2,.85,.3,1)}
+#giftModal.show .g-card{transform:none}
+.g-badge{font-size:11px;letter-spacing:.32em;color:rgba(223,190,132,.85);font-family:var(--serif-en)}
+.g-title{margin-top:10px;font-family:var(--serif-cn);font-size:19px;font-weight:500;letter-spacing:.14em;color:var(--champ)}
+.g-line{width:36px;height:1px;margin:14px auto;background:linear-gradient(90deg,transparent,rgba(223,190,132,.7),transparent)}
+.g-text{font-family:var(--serif-cn);font-size:15px;line-height:1.95;letter-spacing:.08em;color:rgba(236,240,246,.92);white-space:pre-line}
+.g-prog{margin-top:16px;font-size:11px;letter-spacing:.16em;color:rgba(223,190,132,.7)}
+.g-ok{margin-top:16px;padding:9px 30px;border-radius:30px;border:1px solid rgba(223,190,132,.55);
+  background:rgba(223,190,132,.1);color:var(--champ);font-family:var(--serif-cn);font-size:13px;letter-spacing:.26em;cursor:pointer}
+.g-ok:active{transform:scale(.95)}
 #deer{z-index:3;opacity:0;transition:opacity 1.5s}
 #deer.show{opacity:.9;animation:float 6.5s ease-in-out infinite}
 #deer path{fill:none;stroke:rgba(243,230,203,.5);stroke-width:.85;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;
@@ -140,29 +170,65 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;height:calc(var(--vh)*100)}
   <circle cx="79" cy="4" r="1" style="animation-delay:-1.7s"/>
 </svg>
 
-<!-- 礼盒：低饱和暗红 / 深绿 / 银灰 + 香槟金丝带 -->
-<svg id="gifts" class="layer" viewBox="0 0 200 84" aria-hidden="true">
+<!-- 礼盒：低饱和暗红 / 深绿 / 银灰 + 香槟金丝带（支持点击拆开） -->
+<svg id="gifts" class="layer" viewBox="0 0 200 84" aria-label="圣诞礼盒">
   <defs>
     <linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#873842"/><stop offset="1" stop-color="#4e1d25"/></linearGradient>
     <linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e5749"/><stop offset="1" stop-color="#142d24"/></linearGradient>
     <linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#808691"/><stop offset="1" stop-color="#434750"/></linearGradient>
     <linearGradient id="gA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b09058"/><stop offset=".5" stop-color="#f2e0b6"/><stop offset="1" stop-color="#b09058"/></linearGradient>
+    <linearGradient id="gBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f3e6cb" stop-opacity=".75"/><stop offset="1" stop-color="#dfbe84" stop-opacity="0"/></linearGradient>
   </defs>
-  <rect x="20" y="34" width="60" height="50" rx="2" fill="url(#gR)"/>
-  <rect x="16" y="26" width="68" height="11" rx="2" fill="#923e49"/>
-  <rect x="46" y="26" width="8" height="58" fill="url(#gA)"/>
-  <path d="M50 26 C40 14 32 22 50 26 C68 22 60 14 50 26" fill="none" stroke="#e4ce9e" stroke-width="2"/>
-  <rect x="88" y="20" width="56" height="64" rx="2" fill="url(#gG)"/>
-  <rect x="84" y="12" width="64" height="11" rx="2" fill="#325f4e"/>
-  <rect x="112" y="12" width="8" height="72" fill="url(#gA)"/>
-  <rect x="88" y="46" width="56" height="6" fill="url(#gA)" opacity=".88"/>
-  <path d="M116 12 C105 0 97 8 116 12 C135 8 127 0 116 12" fill="none" stroke="#e4ce9e" stroke-width="2"/>
-  <rect x="152" y="50" width="36" height="34" rx="2" fill="url(#gS)"/>
-  <rect x="149" y="44" width="42" height="9" rx="2" fill="#8b919c"/>
-  <rect x="167" y="44" width="6" height="40" fill="url(#gA)"/>
-  <path d="M170 44 C163 36 158 41 170 44 C182 41 177 36 170 44" fill="none" stroke="#e4ce9e" stroke-width="1.6"/>
-  <path d="M16 26.5 H84 M84 12.5 H148 M149 44.5 H191" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+  <!-- 左：暗红心意礼盒 -->
+  <g class="gift-item" data-gift="0">
+    <polygon class="gift-beam" points="24,36 76,36 90,-10 10,-10" fill="url(#gBeam)"/>
+    <rect x="20" y="34" width="60" height="50" rx="2" fill="url(#gR)"/>
+    <rect x="46" y="34" width="8" height="50" fill="url(#gA)"/>
+    <g class="gift-lid">
+      <rect x="16" y="26" width="68" height="11" rx="2" fill="#923e49"/>
+      <rect x="46" y="26" width="8" height="11" fill="url(#gA)"/>
+      <path d="M50 26 C40 14 32 22 50 26 C68 22 60 14 50 26" fill="none" stroke="#e4ce9e" stroke-width="2"/>
+      <path d="M16 26.5 H84" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+    </g>
+  </g>
+  <!-- 中：深绿好运礼盒 -->
+  <g class="gift-item" data-gift="1">
+    <polygon class="gift-beam" points="92,22 140,22 154,-24 78,-24" fill="url(#gBeam)"/>
+    <rect x="88" y="20" width="56" height="64" rx="2" fill="url(#gG)"/>
+    <rect x="112" y="20" width="8" height="64" fill="url(#gA)"/>
+    <rect x="88" y="46" width="56" height="6" fill="url(#gA)" opacity=".88"/>
+    <g class="gift-lid">
+      <rect x="84" y="12" width="64" height="11" rx="2" fill="#325f4e"/>
+      <rect x="112" y="12" width="8" height="11" fill="url(#gA)"/>
+      <path d="M116 12 C105 0 97 8 116 12 C135 8 127 0 116 12" fill="none" stroke="#e4ce9e" stroke-width="2"/>
+      <path d="M84 12.5 H148" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+    </g>
+  </g>
+  <!-- 右：银灰彩蛋礼盒 -->
+  <g class="gift-item" data-gift="2">
+    <polygon class="gift-beam" points="154,52 186,52 196,10 144,10" fill="url(#gBeam)"/>
+    <rect x="152" y="50" width="36" height="34" rx="2" fill="url(#gS)"/>
+    <rect x="167" y="50" width="6" height="34" fill="url(#gA)"/>
+    <g class="gift-lid">
+      <rect x="149" y="44" width="42" height="9" rx="2" fill="#8b919c"/>
+      <rect x="167" y="44" width="6" height="9" fill="url(#gA)"/>
+      <path d="M170 44 C163 36 158 41 170 44 C182 41 177 36 170 44" fill="none" stroke="#e4ce9e" stroke-width="1.6"/>
+      <path d="M149 44.5 H191" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+    </g>
+  </g>
 </svg>
+
+<!-- 礼盒拆开祝福弹窗 -->
+<div id="giftModal" aria-hidden="true">
+  <div class="g-card">
+    <div class="g-badge" id="gBadge">GIFT 01</div>
+    <div class="g-title" id="gTitle"></div>
+    <div class="g-line"></div>
+    <div class="g-text" id="gText"></div>
+    <div class="g-prog" id="gProg"></div>
+    <button class="g-ok" id="gOk">收下祝福</button>
+  </div>
+</div>
 
 <div id="head" class="layer">
   <div class="eyebrow">MERRY CHRISTMAS</div>
@@ -172,7 +238,7 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;height:calc(var(--vh)*100)}
 <div id="foot" class="layer">
   <div id="wish">愿你被这个冬天温柔以待</div>
   <div class="en">May your days be merry &amp; bright</div>
-  <div class="gesture-tip" id="gtip">轻触放烟花 · 滑动旋转圣诞树</div>
+  <div class="gesture-tip" id="gtip">轻触放烟花 · 滑动旋转 · 点礼盒拆惊喜</div>
 </div>
 
 <div id="intro">
@@ -1137,6 +1203,96 @@ var FIXED_NAME = '';
   $('#intro').addEventListener('touchend', begin);
   $('#music').addEventListener('click', function (e) { e.stopPropagation(); Music.toggle(); });
   $('#wishBtn').addEventListener('click', function (e) { e.stopPropagation(); grandCelebration(); });
+
+  // 三个礼盒拆开惊喜：支持通过链接参数 g1/g2/g3 自定义，默认自带专属祝福
+  var who = NAME || '你';
+  var GIFTS_DATA = [
+    {
+      badge: 'GIFT 01 · WARMTH',
+      title: '第一份惊喜 · 岁岁相伴',
+      text: readParam('g1').slice(0, 80) || ('亲爱的' + who + '：\n愿你平安喜乐，万事顺意，\n所有美好都如期而至。')
+    },
+    {
+      badge: 'GIFT 02 · STARLIGHT',
+      title: '第二份惊喜 · 好运满格',
+      text: readParam('g2').slice(0, 80) || ('愿新的一年，\n' + who + ' 所求皆如愿，所行皆坦途，\n眼里有光，一直闪闪发光。')
+    },
+    {
+      badge: 'GIFT 03 · MIRACLE',
+      title: '第三份惊喜 · 圣诞彩蛋',
+      text: readParam('g3').slice(0, 80) || ('祝 ' + who + ' 圣诞快乐！\n愿今晚的漫天极光与温柔星尘，\n全都偏爱着你。')
+    }
+  ];
+  var openedGifts = [false, false, false];
+  var allUnlockedShown = false;
+
+  // 从礼盒位置向上喷涌一束金色星尘喷泉
+  function giftFountain(x, y) {
+    if (SPK.length > 520) return;
+    for (var k = 0; k < 28; k++) {
+      var ang = -Math.PI / 2 + (rand() - 0.5) * 1.15;
+      var spd = (90 + rand() * 140) * U;
+      var life = 0.9 + rand() * 0.7;
+      var isStar = k % 2 === 0;
+      SPK.push({
+        x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        life: life, max: life, s: (isStar ? 5.2 : 2.2) * U,
+        r: rand() * PI2, vr: (rand() - 0.5) * 4,
+        img: isStar ? pick([SP_GOLD, SP_CHAMP, SP_ROSE]) : GOLD, sp: isStar ? 1 : 0, g: 95
+      });
+    }
+  }
+
+  function openGiftBox(idx, el) {
+    if (!started || !decorShown) return;
+    var firstTime = !openedGifts[idx];
+    openedGifts[idx] = true;
+    el.classList.add('opened');
+    var rect = el.getBoundingClientRect();
+    var gx = rect.left + rect.width / 2;
+    var gy = rect.top + rect.height * 0.35;
+    giftFountain(gx, gy);
+    pulseBoost = 1.25;
+    // 每个礼盒对应专属视觉特效
+    if (idx === 0) {
+      firework(W * 0.36, H * 0.27, 'heart', 1.12);
+    } else if (idx === 1) {
+      spawnMeteor();
+      setTimeout(spawnMeteor, 280);
+      firework(tree.cx, H * 0.22, 'ring', 1.15);
+    } else {
+      grandCelebration();
+    }
+    var count = openedGifts.filter(Boolean).length;
+    var item = GIFTS_DATA[idx];
+    $('#gBadge').textContent = item.badge;
+    $('#gTitle').textContent = item.title;
+    $('#gText').textContent = item.text;
+    if (count === 3) {
+      $('#gProg').textContent = '✨ 三份圣诞惊喜已全部拆开 ✨';
+      if (firstTime && !allUnlockedShown) {
+        allUnlockedShown = true;
+        setTimeout(grandCelebration, 500);
+      }
+    } else {
+      $('#gProg').textContent = '已拆开 ' + count + ' / 3 份惊喜 · 还有 ' + (3 - count) + ' 个礼盒等你拆';
+    }
+    // 稍作停顿让礼盒盖飞起后再弹出祝福卡
+    setTimeout(function () { $('#giftModal').classList.add('show'); }, firstTime ? 380 : 120);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.gift-item'), function (el) {
+    var idx = parseInt(el.getAttribute('data-gift'), 10);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openGiftBox(idx, el);
+    });
+  });
+  function closeGiftModal() { $('#giftModal').classList.remove('show'); }
+  $('#gOk').addEventListener('click', function (e) { e.stopPropagation(); closeGiftModal(); });
+  $('#giftModal').addEventListener('click', function (e) {
+    if (e.target === this) closeGiftModal();
+  });
 
   // 触摸/鼠标：区分轻点(烟花)与滑动(旋转圣诞树 + 指尖星尘)
   var dragging = false, moved = false, lastX = 0, lastY = 0, downX = 0, downY = 0, lastTap = 0;
